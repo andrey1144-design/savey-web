@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Сейви">
+<meta name="theme-color" content="#F9F8F4">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Сейви</title>
+<style>
+:root{color-scheme:light;--paper:#F9F8F4;--ink:#121212;--gray:#737573;--sage:#D9E3DA;box-sizing:border-box}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sage);font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-weight:300;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.page{max-width:430px;min-height:100vh;margin:0 auto;background:var(--paper)}
+.top{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--ink);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:28px;font-weight:300;letter-spacing:-.5px}
+.panel{display:none;border-bottom:1px solid var(--ink);padding:14px 16px;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--gray)}
+.panel.open{display:flex}
+.pill{display:inline-block;padding:0 18px;height:36px;line-height:34px;border:1px solid var(--ink);border-radius:999px;font-size:14px;color:var(--ink)}
+.feed{padding:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.note{font-size:11px;color:var(--gray);min-height:14px}
+.card{border:1px solid var(--ink);aspect-ratio:1/1;display:flex;flex-direction:column;background:var(--paper)}
+.row{display:flex;align-items:stretch;font-size:11px}
+.row>*{padding:0 12px;display:flex;align-items:center}
+.row>:first-child{flex:1;letter-spacing:.8px}
+.row>*+*{border-left:1px solid var(--ink)}
+.head{height:36px;border-bottom:1px solid var(--ink)}
+.foot{height:32px;border-top:1px solid var(--ink)}
+.del{font-size:16px;line-height:1;color:var(--ink)}
+.mid{flex:1;display:flex;min-height:0}
+.side{width:30px;border-right:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.8px;flex:none}
+.side span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.text{flex:1;padding:14px;font-size:20px;line-height:1.35;overflow:auto;scrollbar-width:none;min-width:0}
+.text::-webkit-scrollbar{display:none}
+.tx{white-space:pre-wrap;word-break:break-word}
+.tx b{font-weight:600}
+.tx a{text-decoration:underline;color:inherit}
+.tx code{font-family:ui-monospace,Menlo,monospace;font-size:.85em}
+.spoiler{filter:blur(6px);cursor:pointer}
+.spoiler.open{filter:none}
+.quote{border-left:2px solid var(--ink);padding-left:8px}
+.photo{display:block;width:100%;height:auto;margin-bottom:12px}
+.stk{width:140px;height:140px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.stk img,.stk video,.stk .lot{width:100%;height:100%;object-fit:contain}
+.vid{display:block;width:100%;height:auto;margin-bottom:12px}
+.media-btn{display:flex;align-items:center;justify-content:center;width:100%;height:110px;border:1px solid var(--ink);margin-bottom:12px;font-size:14px}
+.file{display:block;border:1px solid var(--ink);padding:10px 12px;margin-bottom:12px;font-size:14px;color:var(--ink);text-decoration:none}
+.ce{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;line-height:1;overflow:hidden}
+.ce img,.ce video,.ce .lot{display:block;width:100%;height:100%}
+#gate{position:fixed;inset:0;z-index:9;background:var(--sage);display:none;align-items:center;justify-content:center;padding:24px}
+#gate.open{display:flex}
+#gate form{background:var(--paper);border:1px solid var(--ink);padding:20px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px}
+#gate h2{margin:0;font-size:24px;font-weight:300}
+#gate input{height:44px;border:1px solid var(--ink);background:var(--paper);padding:0 12px;font-size:16px;border-radius:0}
+#gate p{margin:0;font-size:13px;color:var(--gray)}
+</style></head><body>
+<div class="page">
+  <div class="top"><h1>Сейви</h1>
+    <button id="menu" aria-label="Меню"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></button>
+  </div>
+  <div class="panel" id="panel">
+    <button class="pill" id="refresh">Обновить</button>
+    <button class="pill" id="rekey">Сменить ключ</button>
+    <span id="count"></span>
+  </div>
+  <div class="feed" id="feed"></div>
+</div>
+<div id="gate"><form id="gateForm">
+  <h2>Ключ доступа</h2>
+  <p id="gateMsg">Введите ключ, который вы задали в настройках Cloudflare (ACCESS_KEY).</p>
+  <input id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ доступа">
+  <button class="pill" type="submit">Войти</button>
+</form></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var KEY = load('savey.key', '');
+  var emojiCache = load('savey.emoji', {});
+  var posts = [], cursor = null, busy = false, lastLoad = 0;
+
+  function api(path) { return path + (path.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(KEY); }
+  function getJson(path) {
+    return fetch(api(path)).then(function (r) {
+      if (r.status === 403) { gate(true); throw new Error('key'); }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function status(t) { $('#count').textContent = t; }
+
+  // ---------- вход ----------
+  function gate(wrong) {
+    $('#gateMsg').textContent = wrong ? 'Ключ не подошёл. Введите ещё раз.' : 'Введите ключ, который вы задали в настройках Cloudflare (ACCESS_KEY).';
+    $('#gate').classList.add('open');
+    $('#keyInput').value = '';
+    $('#keyInput').focus();
+  }
+  $('#gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('#keyInput').value.trim();
+    if (!v) return;
+    KEY = v; save('savey.key', v);
+    $('#gate').classList.remove('open');
+    refresh(true);
+  });
+  $('#menu').addEventListener('click', function () { $('#panel').classList.toggle('open'); });
+  $('#refresh').addEventListener('click', function () { refresh(true); });
+  $('#rekey').addEventListener('click', function () { gate(false); });
+
+  // ---------- текст с разметкой Telegram (смещения в UTF-16, как в JS-строках) ----------
+  function link(u) {
+    var a = el('a');
+    if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+    if (u && /^(https?:|tg:)/i.test(u)) { a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    return a;
+  }
+  function richText(text, entities) {
+    var frag = document.createDocumentFragment();
+    var len = text.length, cuts = {}, i;
+    cuts[0] = 1; cuts[len] = 1;
+    entities.forEach(function (e) {
+      cuts[Math.max(0, Math.min(len, e.offset))] = 1;
+      cuts[Math.max(0, Math.min(len, e.offset + e.length))] = 1;
+    });
+    var pts = Object.keys(cuts).map(Number).sort(function (a, b) { return a - b; });
+    for (i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1];
+      if (a >= b) continue;
+      var piece = text.slice(a, b);
+      var cov = entities.filter(function (e) { return e.offset <= a && e.offset + e.length >= b; });
+      var ce = cov.filter(function (e) { return e.type === 'custom_emoji' && e.emojiId; })[0];
+      if (ce) { var s = el('span', 'ce', piece); s.dataset.id = ce.emojiId; frag.appendChild(s); continue; }
+      var node = document.createTextNode(piece);
+      cov.forEach(function (e) {
+        var w = null;
+        switch (e.type) {
+          case 'bold': w = el('b'); break;
+          case 'italic': w = el('i'); break;
+          case 'underline': w = el('u'); break;
+          case 'strikethrough': w = el('s'); break;
+          case 'code': case 'pre': w = el('code'); break;
+          case 'spoiler': w = el('span', 'spoiler'); w.addEventListener('click', function () { w.classList.toggle('open'); }); break;
+          case 'blockquote': case 'expandable_blockquote': w = el('span', 'quote'); break;
+          case 'text_link': w = link(e.url); break;
+          case 'url': w = link(piece); break;
+          case 'mention': w = link('https://t.me/' + piece.replace('@', '')); break;
+        }
+        if (w) { w.appendChild(node); node = w; }
+      });
+      frag.appendChild(node);
+    }
+    return frag;
+  }
+
+  // ---------- анимации и видео ----------
+  function playTgs(box, src) {
+    fetch(src).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).text();
+    }).then(function (t) {
+      var data = JSON.parse(t), holder = el('span', 'lot');
+      holder.style.display = 'block';
+      box.textContent = ''; box.appendChild(holder);
+      window.lottie.loadAnimation({ container: holder, renderer: 'svg', loop: true, autoplay: true, animationData: data });
+    }).catch(function () { /* остаётся эмодзи-заменитель */ });
+  }
+  function playVideo(box, src, controls) {
+    return fetch(src).then(function (r) { return r.blob(); }).then(function (blob) {
+      var v = document.createElement('video');
+      v.src = URL.createObjectURL(blob);
+      v.muted = !controls; v.loop = !controls; v.playsInline = true; v.autoplay = true; v.controls = !!controls;
+      v.className = controls ? 'vid' : '';
+      return new Promise(function (res, rej) { v.onloadeddata = function () { res(v); }; v.onerror = rej; });
+    }).then(function (v) { box.textContent = ''; box.appendChild(v); v.play().catch(function () {}); })
+      .catch(function () { /* остаётся заменитель */ });
+  }
+
+  // ---------- премиум-эмодзи ----------
+  function paintEmoji(n) {
+    var info = emojiCache[n.dataset.id];
+    if (!info) return;
+    n.classList.add('done');
+    var src = api('/api/file/' + encodeURIComponent(info.fileId));
+    if (info.kind === 'static') {
+      var img = new Image();
+      img.alt = n.textContent;
+      img.onload = function () { n.textContent = ''; n.appendChild(img); };
+      img.src = src;
+    } else if (info.kind === 'animated') playTgs(n, src);
+    else playVideo(n, src, false);
+  }
+  function resolveEmoji() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.ce:not(.done)'));
+    var seen = {}, need = [];
+    nodes.forEach(function (n) { var id = n.dataset.id; if (!emojiCache[id] && !seen[id]) { seen[id] = 1; need.push(id); } });
+    var chain = Promise.resolve();
+    for (var i = 0; i < need.length; i += 50) {
+      (function (part) {
+        chain = chain.then(function () {
+          return getJson('/api/emoji?ids=' + part.join(',')).then(function (d) { Object.keys(d).forEach(function (k) { emojiCache[k] = d[k]; }); }).catch(function () {});
+        });
+      })(need.slice(i, i + 50));
+    }
+    return chain.then(function () { save('savey.emoji', emojiCache); nodes.forEach(paintEmoji); });
+  }
+
+  // ---------- вложения ----------
+  function mediaNode(m) {
+    var src = api('/api/file/' + encodeURIComponent(m.fileId));
+    var box;
+    if (m.kind === 'photo') { box = new Image(); box.className = 'photo'; box.loading = 'lazy'; box.alt = ''; box.src = src; return box; }
+    if (m.kind === 'sticker') {
+      box = el('div', 'stk', m.emoji || '');
+      if (m.animated) playTgs(box, src);
+      else if (m.video) playVideo(box, src, false);
+      else { var im = new Image(); im.onload = function () { box.textContent = ''; box.appendChild(im); }; im.src = src; }
+      return box;
+    }
+    if (m.kind === 'video' || m.kind === 'animation') {
+      box = el('button', 'media-btn', m.kind === 'video' ? '▶ видео' : '▶ анимация');
+      box.addEventListener('click', function () { box.textContent = 'Загрузка…'; playVideo(box, src, m.kind === 'video'); });
+      return box;
+    }
+    var a = el('a', 'file', 'Файл: ' + (m.name || 'file'));
+    a.href = src + '&dl=1&name=' + encodeURIComponent(m.name || 'file');
+    return a;
+  }
+
+  // ---------- карточки ----------
+  function two(n) { return String(n).padStart(2, '0'); }
+  var MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  function merge(list) {
+    var out = [];
+    list.forEach(function (p) {
+      var last = out[out.length - 1];
+      if (p.group && last && last.group === p.group) {
+        last.media = p.media.concat(last.media);
+        if (p.text && !last.text) { last.text = p.text; last.entities = p.entities; }
+        last.ids.push(p.id);
+      } else {
+        var c = JSON.parse(JSON.stringify(p)); c.ids = [p.id]; out.push(c);
+      }
+    });
+    return out;
+  }
+  function card(p) {
+    var d = new Date(p.date);
+    var c = el('article', 'card');
+    var head = el('div', 'row head');
+    head.appendChild(el('div', null, (p.source || 'Пост').toUpperCase()));
+    head.appendChild(el('div', null, two(d.getHours()) + ':' + two(d.getMinutes())));
+    var mid = el('div', 'mid'), side = el('div', 'side');
+    side.appendChild(el('span', null, d.getDate() + ' ' + MONTHS[d.getMonth()]));
+    var body = el('div', 'text');
+    p.media.forEach(function (m) { body.appendChild(mediaNode(m)); });
+    if (p.text) { var tx = el('div', 'tx'); tx.appendChild(richText(p.text, p.entities || [])); body.appendChild(tx); }
+    if (!p.text && !p.media.length) body.textContent = 'Этот тип сообщения пока не поддерживается.';
+    mid.appendChild(side); mid.appendChild(body);
+    var foot = el('div', 'row foot');
+    foot.appendChild(el('div', null, 'медиа: ' + p.media.length));
+    foot.appendChild(el('div', null, 'символов: ' + p.text.length));
+    var del = el('button', 'del', '×'); del.setAttribute('aria-label', 'Удалить');
+    del.addEventListener('click', function () { removePost(p); });
+    foot.appendChild(del);
+    c.appendChild(head); c.appendChild(mid); c.appendChild(foot);
+    return c;
+  }
+  function removePost(p) {
+    if (!confirm('Удалить этот пост из Сейви?')) return;
+    Promise.all(p.ids.map(function (id) {
+      return fetch(api('/api/delete'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id }) });
+    })).then(function () {
+      posts = posts.filter(function (x) { return p.ids.indexOf(x.id) < 0; });
+      render();
+    }).catch(function () { status('Не удалось удалить'); });
+  }
+  function render() {
+    var feed = $('#feed');
+    feed.textContent = '';
+    var info = el('div', 'note', 'Постов загружено: ' + posts.length);
+    feed.appendChild(info);
+    if (!posts.length) feed.appendChild(el('div', 'note', 'Пока пусто. Перешлите пост боту, и он появится здесь.'));
+    merge(posts).forEach(function (p) { feed.appendChild(card(p)); });
+    if (cursor) {
+      var more = el('button', 'pill', 'Загрузить ещё');
+      more.addEventListener('click', function () { refresh(false); });
+      feed.appendChild(more);
+    }
+    resolveEmoji();
+  }
+  function refresh(reset) {
+    if (busy) return;
+    if (!KEY) { gate(false); return; }
+    busy = true; status('Загрузка…');
+    if (reset) { posts = []; cursor = null; }
+    getJson('/api/posts' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')).then(function (d) {
+      posts = posts.concat(d.posts); cursor = d.cursor; lastLoad = Date.now();
+      render(); status('');
+    }).catch(function (e) { if (e.message !== 'key') status('Ошибка загрузки: ' + e.message); })
+      .then(function () { busy = false; });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && KEY && Date.now() - lastLoad > 30000) refresh(true);
+  });
+  render();
+  refresh(true);
+})();
+</script>
+</body></html>

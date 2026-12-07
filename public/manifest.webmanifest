@@ -1,0 +1,9 @@
+{
+  "name": "Сейви",
+  "short_name": "Сейви",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F9F8F4",
+  "theme_color": "#F9F8F4",
+  "icons": [{ "src": "/icon.png", "sizes": "180x180", "type": "image/png" }]
+}
