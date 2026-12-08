@@ -44,10 +44,10 @@ img{display:block}
 #detail.open{display:block}
 .dwrap{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 21px calc(30px + env(safe-area-inset-bottom,0px))}
 .dtitle{display:block;font-style:italic;font-weight:800;font-size:28px;line-height:1.1;color:var(--gold);margin:0 0 18px 2px;word-break:break-word}
-.dcard{border:1px solid var(--gold);aspect-ratio:1/1;display:flex;flex-direction:column}
+.dcard{border:1px solid var(--gold);display:flex;flex-direction:column}
 .dmeta{height:34px;border-bottom:1px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-style:italic;font-weight:800;font-size:12px;color:var(--gold);gap:10px}
-.dbody{flex:1;overflow:auto;padding:14px;font-size:20px;line-height:1.35;scrollbar-width:none;min-height:0}
-.dbody::-webkit-scrollbar{display:none}
+.dbody{padding:14px;font-size:20px;line-height:1.35}
+.dbody>:last-child{margin-bottom:0}
 .dbtns{display:flex;gap:10px;margin-top:16px}
 .tx{white-space:pre-wrap;word-break:break-word}
 .tx b{font-weight:700}
