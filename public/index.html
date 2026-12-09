@@ -5,50 +5,75 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Сейви">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="/icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Сейви</title>
 <style>
-:root{color-scheme:light;--gold:#E8AE3E;--ink:#1c1c1c;box-sizing:border-box}
+:root{color-scheme:light;--gold:#E8AE3E;--ink:#1c1c1c;--w:min(430px,100vw);box-sizing:border-box}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#fff;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 img{display:block}
-.heavy{font-style:italic;font-weight:800}
 .app{max-width:430px;margin:0 auto;min-height:100vh;padding:max(env(safe-area-inset-top,0px),12px) 21px calc(190px + env(safe-area-inset-bottom,0px))}
-.vse{width:86.6px;height:33px;margin:0 0 29px 10px}
+.hd{height:33px;margin:0 0 29px 10px;display:flex;align-items:center}
+.hd img{width:86.6px;height:33px}
+.hd h1{margin:0;font-style:italic;font-weight:800;font-size:37px;line-height:33px;color:var(--gold);letter-spacing:-.5px}
 .list{display:flex;flex-direction:column;gap:10px}
-.row{height:66px;border:1px solid var(--gold);display:flex;align-items:center;padding:0 18px 0 14px;gap:7px;cursor:pointer}
+.row{height:66px;border:1px solid var(--gold);display:flex;align-items:center;padding:0 10px 0 14px;gap:7px;cursor:pointer}
 .thumb{width:52px;height:48px;border:1px solid var(--gold);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--gold);font-size:13px}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
 .thumb.contain img{object-fit:contain}
 .thumb svg{width:100%;height:100%}
 .thumb .lot{width:100%;height:100%;display:block}
 .title{flex:1;min-width:0;font-style:italic;font-weight:800;font-size:17.684px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
-.heart{width:31px;height:40px;flex:none}
+.heartbtn{width:44px;height:56px;flex:none;display:flex;align-items:center;justify-content:center}
+.heartbtn img{width:31px;height:40px}
 .note{font-size:12px;color:var(--gold);font-style:italic;font-weight:800;margin:0 0 12px 2px;min-height:15px}
-.tools{display:flex;gap:18px;flex-wrap:wrap;margin:18px 2px 0;font-style:italic;font-weight:800;font-size:13px;color:var(--gold)}
-.tools button{color:var(--gold);font-style:italic;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .pill{display:inline-flex;align-items:center;height:36px;padding:0 18px;border:1px solid var(--gold);border-radius:999px;font-style:italic;font-weight:800;font-size:14px;color:var(--gold)}
 .more{margin-top:14px}
-.empty{font-style:italic;font-weight:800;font-size:15px;color:var(--gold);padding:8px 2px}
-/* нижняя панель: иконки пока не нажимаются */
-.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(21px + env(safe-area-inset-bottom,0px));width:calc(min(430px,100vw) - 42px);height:80px;border:1px solid var(--gold);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 30px;z-index:5;pointer-events:none}
-.bar .b-heart{width:31px;height:40px}
-.bar .b-word{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:106px;height:19px}
-.bar .b-ast{width:42px;height:39px}
-.bar .mascot{position:absolute;left:-1px;top:-25px;width:42px;height:32px}
-.bar .blob{position:absolute;left:42px;top:-25px;width:17px;height:16px}
-/* окно поста */
+.empty{font-style:italic;font-weight:800;font-size:15px;color:var(--gold);padding:8px 2px;line-height:1.35}
+/* нижняя панель */
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(21px + env(safe-area-inset-bottom,0px));width:calc(var(--w) - 42px);height:80px;border:1px solid var(--gold);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 30px;z-index:30}
+.bar .bb{display:block;position:relative}
+.bar .b-heart{width:31px;height:40px;padding:0;margin:-8px;box-sizing:content-box;border:8px solid transparent}
+.bar .b-heart img{width:31px;height:40px}
+.bar .b-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:44px;display:flex;align-items:center;justify-content:center}
+.bar .b-word img{width:106px;height:19px}
+.bar .b-ast{width:42px;height:39px;padding:0;margin:-8px;box-sizing:content-box;border:8px solid transparent}
+.bar .b-ast img{width:42px;height:39px;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.bar.settings-open .b-ast img{transform:rotate(180deg)}
+.bar .mascot{position:absolute;left:-1px;top:-25px;width:42px;height:32px;pointer-events:none}
+.bar .dot{position:absolute;left:298px;top:30px;width:17px;height:16px;pointer-events:none;opacity:0;transform:scale(.2);transition:opacity .25s ease .15s,transform .35s cubic-bezier(.3,1.5,.5,1) .15s}
+.bar.settings-open .dot{opacity:1;transform:scale(1)}
+/* окно настроек */
+#backdrop{position:fixed;inset:0;z-index:26;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .25s}
+#backdrop.open{opacity:1;pointer-events:auto}
+#settings{position:fixed;z-index:32;right:calc((100vw - var(--w)) / 2 + 21px);bottom:calc(21px + 80px + 14px + env(safe-area-inset-bottom,0px));width:236px;background:#fff;border:1px solid var(--gold);display:none}
+#settings.open{display:block}
+#settings button{display:flex;align-items:center;width:100%;height:52px;padding:0 16px;border-bottom:1px solid var(--gold);font-style:italic;font-weight:800;font-size:16px;color:var(--gold);text-align:left}
+#settings .info{padding:12px 16px;font-style:italic;font-weight:800;font-size:12px;color:var(--gold)}
+/* окно сейва */
 #detail{position:fixed;inset:0;z-index:20;background:#fff;display:none;overflow:auto}
 #detail.open{display:block}
-.dwrap{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 21px calc(30px + env(safe-area-inset-bottom,0px))}
-.dtitle{display:block;font-style:italic;font-weight:800;font-size:28px;line-height:1.1;color:var(--gold);margin:0 0 18px 2px;word-break:break-word}
+.dwrap{max-width:430px;margin:0 auto;padding:max(env(safe-area-inset-top,0px),12px) 21px calc(240px + env(safe-area-inset-bottom,0px))}
+.dtitle{display:block;height:33px;margin:0 0 29px 10px;font-style:italic;font-weight:800;font-size:33px;line-height:33px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
 .dcard{border:1px solid var(--gold);display:flex;flex-direction:column}
 .dmeta{height:34px;border-bottom:1px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-style:italic;font-weight:800;font-size:12px;color:var(--gold);gap:10px}
 .dbody{padding:14px;font-size:20px;line-height:1.35}
 .dbody>:last-child{margin-bottom:0}
-.dbtns{display:flex;gap:10px;margin-top:16px}
+.dtools{margin:16px 2px 0}
+.dtools button{color:var(--gold);font-style:italic;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+/* панель действий над основной */
+#actions{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(21px + 80px + 22px + env(safe-area-inset-bottom,0px));width:calc(var(--w) - 42px);height:80px;border:1px solid var(--gold);background:#fff;z-index:24;display:none}
+#actions.open{display:block}
+#actions button{position:absolute;padding:8px;margin:-8px}
+#actions img{display:block}
+#a-edit{left:10.2px;top:5.8px}
+#a-stats{left:110.3px;top:8.1px}
+#a-resave{left:253.2px;top:17.8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(env(safe-area-inset-top,0px),12px) + 6px);z-index:34;background:#fff;border:1px solid var(--gold);padding:10px 16px;font-style:italic;font-weight:800;font-size:14px;color:var(--gold);display:none;max-width:calc(var(--w) - 42px);text-align:center}
+#toast.open{display:block}
 .tx{white-space:pre-wrap;word-break:break-word}
 .tx b{font-weight:700}
 .tx a{text-decoration:underline;color:inherit}
@@ -64,7 +89,7 @@ img{display:block}
 .file{display:block;border:1px solid var(--gold);padding:10px 12px;margin-bottom:12px;font-size:14px;color:var(--ink);text-decoration:none}
 .ce{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;line-height:1;overflow:hidden}
 .ce img,.ce video,.ce .lot{display:block;width:100%;height:100%}
-#gate{position:fixed;inset:0;z-index:30;background:#fff;display:none;align-items:center;justify-content:center;padding:24px}
+#gate{position:fixed;inset:0;z-index:40;background:#fff;display:none;align-items:center;justify-content:center;padding:24px}
 #gate.open{display:flex}
 #gate form{border:1px solid var(--gold);padding:20px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px}
 #gate h2{margin:0;font-style:italic;font-weight:800;font-size:24px;color:var(--gold)}
@@ -72,24 +97,35 @@ img{display:block}
 #gate p{margin:0;font-size:13px;color:var(--ink)}
 </style></head><body>
 <div class="app">
-  <img class="vse" src="/assets/vse.svg" alt="Все">
+  <div class="hd" id="hd"></div>
   <div class="note" id="note"></div>
   <div class="list" id="list"></div>
-  <div class="tools" id="tools">
-    <button id="refresh" type="button">обновить</button>
-    <button id="rekey" type="button">сменить ключ</button>
-  </div>
-</div>
-
-<div class="bar" aria-hidden="true">
-  <img class="mascot" src="/assets/mascot.svg" alt="">
-  <img class="blob" src="/assets/blob.svg" alt="">
-  <img class="b-heart" src="/assets/heart.svg" alt="">
-  <img class="b-word" src="/assets/wordmark.svg" alt="">
-  <img class="b-ast" src="/assets/asterisk.svg" alt="">
 </div>
 
 <div id="detail"><div class="dwrap" id="dwrap"></div></div>
+
+<div id="actions">
+  <button id="a-edit" type="button" aria-label="Редактировать"><img src="/assets/pencil.svg" width="61" height="67" alt=""></button>
+  <button id="a-stats" type="button" aria-label="Статистика"><img src="/assets/stats.svg" width="83" height="59" alt=""></button>
+  <button id="a-resave" type="button" aria-label="Сейвить"><img src="/assets/resave.svg" width="58" height="45" alt=""></button>
+</div>
+
+<div id="backdrop"></div>
+<div id="settings">
+  <button id="s-refresh" type="button">Обновить</button>
+  <button id="s-key" type="button">Сменить ключ</button>
+  <div class="info" id="s-info"></div>
+</div>
+
+<div class="bar" id="bar">
+  <img class="mascot" src="/assets/mascot.svg" alt="">
+  <img class="dot" src="/assets/blob.svg" alt="">
+  <button class="bb b-heart" id="b-heart" type="button" aria-label="Сейвы"><img id="b-heart-img" src="/assets/heart.svg" alt=""></button>
+  <button class="bb b-word" id="b-word" type="button" aria-label="Все сейвы"><img src="/assets/wordmark.svg" alt="сейви"></button>
+  <button class="bb b-ast" id="b-ast" type="button" aria-label="Настройки"><img src="/assets/asterisk.svg" alt=""></button>
+</div>
+
+<div id="toast" role="status"></div>
 
 <div id="gate"><form id="gateForm">
   <h2>Ключ доступа</h2>
@@ -108,7 +144,8 @@ img{display:block}
 
   var KEY = load('savey.key', '');
   var emojiCache = load('savey.emoji', {});
-  var posts = [], cursor = null, busy = false, lastLoad = 0;
+  var posts = [], cursor = null, busy = false, lastLoad = 0, loaded = false;
+  var listFrom = 'all';
 
   function api(path) { return path + (path.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(KEY); }
   function getJson(path) {
@@ -118,7 +155,19 @@ img{display:block}
       return r.json();
     });
   }
+  function postJson(path, body) {
+    return fetch(api(path), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+      if (r.status === 403) { gate(true); throw new Error('key'); }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
   function status(t) { $('#note').textContent = t; }
+  var toastTimer;
+  function toast(t) {
+    var n = $('#toast'); n.textContent = t; n.classList.add('open');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { n.classList.remove('open'); }, 2200);
+  }
 
   // ---------- вход ----------
   function gate(wrong) {
@@ -135,8 +184,6 @@ img{display:block}
     $('#gate').classList.remove('open');
     refresh(true);
   });
-  $('#refresh').addEventListener('click', function () { refresh(true); });
-  $('#rekey').addEventListener('click', function () { gate(false); });
 
   // ---------- текст с разметкой Telegram (смещения в UTF-16, как в JS-строках) ----------
   function link(u) {
@@ -235,7 +282,7 @@ img{display:block}
     return chain.then(function () { save('savey.emoji', emojiCache); nodes.forEach(paintEmoji); });
   }
 
-  // ---------- вложения (окно поста) ----------
+  // ---------- вложения (окно сейва) ----------
   function mediaNode(m) {
     var src = api('/api/file/' + encodeURIComponent(m.fileId));
     var box;
@@ -280,6 +327,7 @@ img{display:block}
     if (m) return ({ photo: 'Фото', sticker: 'Стикер', video: 'Видео', animation: 'Анимация' })[m.kind] || m.name || 'Файл';
     return p.source || 'Без названия';
   }
+  // Собирает альбом (несколько сообщений с одним group) в один сейв.
   function merge(list) {
     var out = [];
     list.forEach(function (p) {
@@ -288,67 +336,145 @@ img{display:block}
         last.media = p.media.concat(last.media);
         if (p.text && !last.text) { last.text = p.text; last.entities = p.entities; }
         last.ids.push(p.id);
+        last.liked = last.liked || !!p.liked;
+        if (p.source && !last.source && !last.own) last.source = p.source;
       } else {
         var c = JSON.parse(JSON.stringify(p)); c.ids = [p.id]; out.push(c);
       }
     });
     return out;
   }
+  function heartImg(liked) { var h = new Image(); h.src = liked ? '/assets/heart-filled.svg' : '/assets/heart.svg'; h.alt = ''; return h; }
   function row(p) {
     var r = el('div', 'row'); r.setAttribute('role', 'button'); r.tabIndex = 0;
     r.appendChild(thumb(p));
     r.appendChild(el('span', 'title', titleOf(p)));
-    var h = new Image(); h.src = '/assets/heart.svg'; h.alt = ''; h.className = 'heart'; r.appendChild(h);
-    r.addEventListener('click', function () { openDetail(p); });
-    r.addEventListener('keydown', function (e) { if (e.key === 'Enter') openDetail(p); });
+    var hb = el('button', 'heartbtn'); hb.type = 'button';
+    hb.setAttribute('aria-pressed', p.liked ? 'true' : 'false');
+    hb.setAttribute('aria-label', p.liked ? 'Убрать из сейвов' : 'В сейвы');
+    hb.appendChild(heartImg(p.liked));
+    hb.addEventListener('click', function (e) { e.stopPropagation(); toggleLike(p); });
+    r.appendChild(hb);
+    r.addEventListener('click', function () { openPost(p); });
+    r.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === r) openPost(p); });
     return r;
   }
+  function setLiked(ids, liked) {
+    posts.forEach(function (x) { if (ids.indexOf(x.id) >= 0) x.liked = liked; });
+  }
+  function toggleLike(p) {
+    var want = !p.liked;
+    setLiked(p.ids, want); render();
+    postJson('/api/like', { ids: p.ids, liked: want }).catch(function (e) {
+      setLiked(p.ids, !want); render();
+      if (e.message !== 'key') toast('Не получилось сохранить');
+    });
+  }
+
+  // ---------- экраны и переходы ----------
+  function parseHash() {
+    var h = location.hash.replace(/^#\/?/, '');
+    if (h === 'liked') return { v: 'liked' };
+    if (h.indexOf('post/') === 0) return { v: 'post', id: decodeURIComponent(h.slice(5)) };
+    return { v: 'all' };
+  }
   function render() {
-    var list = $('#list');
-    list.textContent = '';
+    var r = parseHash();
+    var view = r.v === 'post' ? listFrom : r.v;
+    var hd = $('#hd'); hd.textContent = '';
+    if (view === 'liked') hd.appendChild(el('h1', null, 'Сейвы'));
+    else { var im = new Image(); im.src = '/assets/vse.svg'; im.alt = 'Все'; hd.appendChild(im); }
+    $('#b-heart-img').src = view === 'liked' ? '/assets/heart-filled.svg' : '/assets/heart.svg';
+    var list = $('#list'); list.textContent = '';
     var merged = merge(posts);
-    if (!merged.length) list.appendChild(el('div', 'empty', 'Пока пусто. Перешлите пост боту, и он появится здесь.'));
-    merged.forEach(function (p) { list.appendChild(row(p)); });
+    var shown = view === 'liked' ? merged.filter(function (p) { return p.liked; }) : merged;
+    if (!shown.length) {
+      list.appendChild(el('div', 'empty', view === 'liked'
+        ? 'Здесь появятся сейвы, у которых вы нажали на сердечко.'
+        : (loaded ? 'Пока пусто. Перешлите пост боту, и он появится здесь.' : '')));
+    }
+    shown.forEach(function (p) { list.appendChild(row(p)); });
     var old = $('#more'); if (old) old.remove();
     if (cursor) {
       var more = el('button', 'pill more', 'Загрузить ещё'); more.id = 'more';
       more.addEventListener('click', function () { refresh(false); });
-      list.parentNode.insertBefore(more, $('#tools'));
+      list.parentNode.appendChild(more);
     }
+    $('#s-info').textContent = 'Сейвов: ' + merged.length + ' · лайков: ' + merged.filter(function (p) { return p.liked; }).length;
+    if (r.v === 'post') showPost(r.id); else hidePost();
   }
+  window.addEventListener('hashchange', function () { closeSettings(); render(); });
 
-  // ---------- окно поста ----------
   var MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
   function two(n) { return String(n).padStart(2, '0'); }
-  function closeDetail() { $('#detail').classList.remove('open'); document.body.style.overflow = ''; }
-  function openDetail(p) {
+  var current = null;
+  function openPost(p) {
+    var r = parseHash(); if (r.v === 'liked' || r.v === 'all') listFrom = r.v;
+    location.hash = '#/post/' + encodeURIComponent(p.ids[0]);
+  }
+  function hidePost() {
+    current = null;
+    $('#detail').classList.remove('open'); $('#actions').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function showPost(id) {
+    var p = merge(posts).filter(function (x) { return x.ids.indexOf(id) >= 0; })[0];
+    if (!p) {
+      if (loaded) { location.hash = '#/'; } else { hidePost(); }
+      return;
+    }
+    current = p;
     var w = $('#dwrap'); w.textContent = '';
     w.appendChild(el('span', 'dtitle', titleOf(p)));
     var d = new Date(p.date), card = el('article', 'dcard'), meta = el('div', 'dmeta');
-    meta.appendChild(el('span', null, (p.source || 'Пост').toUpperCase()));
+    meta.appendChild(el('span', null, (p.own || !p.source) ? 'СВОЙ СЕЙВ' : p.source.toUpperCase()));
     meta.appendChild(el('span', null, d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + two(d.getHours()) + ':' + two(d.getMinutes())));
     var body = el('div', 'dbody');
     p.media.forEach(function (m) { body.appendChild(mediaNode(m)); });
     if (p.text) { var tx = el('div', 'tx'); tx.appendChild(richText(p.text, p.entities || [])); body.appendChild(tx); }
     if (!p.text && !p.media.length) body.textContent = 'Этот тип сообщения пока не поддерживается.';
     card.appendChild(meta); card.appendChild(body); w.appendChild(card);
-    var btns = el('div', 'dbtns'), back = el('button', 'pill', 'Назад'), del = el('button', 'pill', 'Удалить');
-    back.addEventListener('click', closeDetail);
+    var tools = el('div', 'dtools'), del = el('button', null, 'удалить сейв'); del.type = 'button';
     del.addEventListener('click', function () { removePost(p); });
-    btns.appendChild(back); btns.appendChild(del); w.appendChild(btns);
-    $('#detail').classList.add('open'); document.body.style.overflow = 'hidden';
+    tools.appendChild(del); w.appendChild(tools);
+    $('#detail').classList.add('open'); $('#actions').classList.add('open');
+    document.body.style.overflow = 'hidden';
     $('#detail').scrollTop = 0;
     resolveEmoji();
   }
   function removePost(p) {
-    if (!confirm('Удалить этот пост из Сейви?')) return;
-    Promise.all(p.ids.map(function (id) {
-      return fetch(api('/api/delete'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id }) });
-    })).then(function () {
+    if (!confirm('Удалить этот сейв?')) return;
+    Promise.all(p.ids.map(function (id) { return postJson('/api/delete', { id: id }); })).then(function () {
       posts = posts.filter(function (x) { return p.ids.indexOf(x.id) < 0; });
-      closeDetail(); render();
-    }).catch(function () { status('Не удалось удалить'); });
+      location.hash = listFrom === 'liked' ? '#/liked' : '#/';
+    }).catch(function () { toast('Не удалось удалить'); });
   }
+
+  // кнопки панели действий
+  $('#a-edit').addEventListener('click', function () { toast('Редактирование пока не работает'); });
+  $('#a-stats').addEventListener('click', function () { toast('Статистика появится позже'); });
+  $('#a-resave').addEventListener('click', function () {
+    if (!current) return;
+    var p = current;
+    if (p.own || !p.source) { toast('Это уже ваш сейв'); return; }
+    postJson('/api/own', { ids: p.ids }).then(function () {
+      posts.forEach(function (x) { if (p.ids.indexOf(x.id) >= 0) { x.source = null; x.own = true; } });
+      toast('Теперь это ваш сейв'); render();
+    }).catch(function (e) { if (e.message !== 'key') toast('Не получилось'); });
+  });
+
+  // нижняя панель
+  $('#b-heart').addEventListener('click', function () { location.hash = parseHash().v === 'liked' ? '#/' : '#/liked'; });
+  $('#b-word').addEventListener('click', function () { if (location.hash === '' || location.hash === '#/' ) { window.scrollTo(0, 0); } else location.hash = '#/'; });
+  function closeSettings() { $('#settings').classList.remove('open'); $('#backdrop').classList.remove('open'); $('#bar').classList.remove('settings-open'); }
+  function toggleSettings() {
+    var open = !$('#settings').classList.contains('open');
+    $('#settings').classList.toggle('open', open); $('#backdrop').classList.toggle('open', open); $('#bar').classList.toggle('settings-open', open);
+  }
+  $('#b-ast').addEventListener('click', toggleSettings);
+  $('#backdrop').addEventListener('click', closeSettings);
+  $('#s-refresh').addEventListener('click', function () { closeSettings(); refresh(true); });
+  $('#s-key').addEventListener('click', function () { closeSettings(); gate(false); });
 
   function refresh(reset) {
     if (busy) return;
@@ -356,13 +482,13 @@ img{display:block}
     busy = true; status('загрузка…');
     if (reset) { posts = []; cursor = null; }
     getJson('/api/posts' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')).then(function (d) {
-      posts = posts.concat(d.posts); cursor = d.cursor; lastLoad = Date.now();
+      posts = posts.concat(d.posts); cursor = d.cursor; lastLoad = Date.now(); loaded = true;
       render(); status('');
     }).catch(function (e) { if (e.message !== 'key') status('ошибка загрузки: ' + e.message); })
       .then(function () { busy = false; });
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && KEY && Date.now() - lastLoad > 30000) refresh(true);
+    if (document.visibilityState === 'visible' && KEY && Date.now() - lastLoad > 30000 && !current) refresh(true);
   });
   render();
   refresh(true);

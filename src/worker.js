@@ -33,6 +33,8 @@ export default {
         if (url.pathname === '/api/posts') return await listPosts(url, env);
         if (url.pathname === '/api/emoji') return await emoji(url, env);
         if (url.pathname === '/api/delete' && req.method === 'POST') return await del(req, env);
+        if (url.pathname === '/api/like' && req.method === 'POST') return await like(req, env);
+        if (url.pathname === '/api/own' && req.method === 'POST') return await own(req, env);
         if (url.pathname.startsWith('/api/file/')) return await file(url, env);
         return json({ error: 'not found' }, 404);
       }
@@ -93,6 +95,8 @@ function toPost(m) {
     entities,
     media,
     group: m.media_group_id || null,
+    liked: false,
+    own: false,
   };
 }
 
@@ -131,6 +135,32 @@ async function del(req, env) {
   if (!/^\d{10}-\d{10}$/.test(String(id))) return json({ error: 'bad id' }, 400);
   await env.POSTS.delete('p:' + id);
   return json({ ok: true });
+}
+
+// Меняет сохранённые посты по списку id (альбом = несколько id).
+async function patchPosts(req, env, change) {
+  const body = await req.json();
+  const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).filter((id) => /^\d{10}-\d{10}$/.test(id)).slice(0, 20);
+  if (!ids.length) return { error: 'bad ids' };
+  for (const id of ids) {
+    const post = await env.POSTS.get('p:' + id, 'json');
+    if (!post) continue;
+    change(post, body);
+    await env.POSTS.put('p:' + id, JSON.stringify(post));
+  }
+  return { ok: true };
+}
+
+// Лайк сейва (сердечко): хранится в самом посте, поэтому одинаков в вебе и в нативном приложении.
+async function like(req, env) {
+  const r = await patchPosts(req, env, (post, body) => { post.liked = !!body.liked; });
+  return json(r, r.error ? 400 : 200);
+}
+
+// «Сейвить»: убирает пометку «переслано», пост становится своим.
+async function own(req, env) {
+  const r = await patchPosts(req, env, (post) => { post.source = null; post.own = true; });
+  return json(r, r.error ? 400 : 200);
 }
 
 // Сведения о премиум-эмодзи: какой файл и в каком формате.
